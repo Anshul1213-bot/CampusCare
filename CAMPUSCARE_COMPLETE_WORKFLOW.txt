@@ -1,0 +1,597 @@
+CAMPUSCARE - COMPLETE PROJECT WORKFLOW
+=====================================
+
+1. PROJECT SUMMARY
+------------------
+CampusCare is a role-based full-stack campus counselling and academic management
+platform. It uses React and Vite on the frontend and Express with MongoDB/Mongoose
+on the backend.
+
+Supported roles:
+- Student
+- Teacher
+- HOD
+- Admin
+
+Main modules:
+- Authentication and role-based access
+- Student profile management
+- Counselling appointment booking
+- Appointment acceptance, rejection, and rescheduling
+- Task assignment and completion
+- Student performance information
+- HOD department and mentor oversight
+- Admin account management
+- Notifications
+
+
+2. TECHNOLOGY STACK
+-------------------
+Frontend:
+- React 19
+- Vite 8
+- React Router
+- Tailwind CSS
+- Lucide React
+- Recharts
+
+Backend:
+- Node.js
+- Express 5
+- MongoDB
+- Mongoose
+- JWT
+- bcryptjs
+- CORS
+- dotenv
+
+
+3. PROJECT STRUCTURE
+--------------------
+CampusCare/
+|-- src/                    Frontend application
+|   |-- App.jsx             Browser routes
+|   |-- pages/              Role-level dashboard pages
+|   |-- components/         Reusable UI components
+|   |-- hooks/              Frontend state and API workflows
+|   |-- assets/             Images and static assets
+|   `-- data/               Supporting frontend data
+|-- public/                 Public static assets
+|-- server/
+|   |-- server.js           Backend entry point
+|   |-- config/db.js        MongoDB connection
+|   |-- middleware/         JWT and role authorization
+|   |-- controllers/        Business logic
+|   |-- routes/             Express API routes
+|   |-- models/             Mongoose schemas
+|   |-- seed/               Database seed and reset scripts
+|   `-- .env.example        Environment template
+|-- .github/workflows/      GitHub Actions deployment workflow
+|-- package.json            Frontend scripts and dependencies
+`-- README.md               Project overview
+
+
+4. PREREQUISITES
+----------------
+- Node.js 18 or later
+- npm
+- MongoDB Atlas or a local MongoDB server
+- Git
+- One modern browser
+
+Check installed tools:
+
+node --version
+npm --version
+
+
+5. INSTALLATION WORKFLOW
+------------------------
+Open a terminal at the project root.
+
+5.1 Install frontend dependencies
+
+npm install
+
+5.2 Install backend dependencies
+
+cd server
+npm install
+cd ..
+
+5.3 Configure the backend
+
+Create server/.env from the example. Keep Git merge markers out of the file.
+Use one of the two formats below.
+
+Local MongoDB:
+
+MONGODB_URI=mongodb://127.0.0.1:27017/campuscare
+PORT=5000
+CLIENT_URL=http://localhost:5173
+JWT_SECRET=replace-with-a-long-random-private-value
+
+MongoDB Atlas:
+
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>/<database>?retryWrites=true&w=majority
+PORT=5000
+CLIENT_URL=http://localhost:5173
+JWT_SECRET=replace-with-a-long-random-private-value
+
+Do not commit server/.env or real database credentials.
+
+
+6. DATABASE SEED WORKFLOW
+-------------------------
+The backend connects to MongoDB and calls seedDatabase() during startup.
+
+seedDatabase():
+- Checks the configured initial users.
+- Creates missing users.
+- Preserves existing users.
+- Ensures the basic demo workspace.
+
+Seed only missing/default users:
+
+cd server
+npm run seed
+
+Reset demo data:
+
+cd server
+npm run seed:demo
+
+The demo reset:
+- Deletes existing demo appointments, tasks, notifications, and demo users.
+- Recreates seeded users and demo relationships.
+- Adds representative appointments and tasks for testing.
+- Recreates the simple demo workspace.
+
+Run the demo reset only when demo test data may be replaced.
+
+
+7. DEMO AND SEEDED ACCOUNTS
+---------------------------
+Demo role accounts:
+
+Role       Username       Password
+Admin      CCadmin        CC123
+Student    demo-student   password123
+Teacher    demo-teacher   password123
+HOD        demo-hod       password123
+
+The login controller also accepts:
+- admin as an alias for CCadmin
+- password123 or CC123 for the admin account
+
+Additional seeded sample users include:
+- HOD: hod / CSE001
+- Teachers: EMP001 / CSE001 and EMP002 / CSE001
+- Students: mu001 through mu020 / CSE001
+
+Usernames are normalized to lowercase. The selected role must match the account
+role or login is rejected.
+
+
+8. STARTING THE APPLICATION
+---------------------------
+Use two terminals.
+
+Terminal 1 - backend:
+
+cd <project-root>
+npm run server
+
+Backend URL:
+http://localhost:5000
+
+Health route:
+http://localhost:5000/
+
+Terminal 2 - frontend:
+
+cd <project-root>
+npm run dev
+
+Frontend URL:
+http://localhost:5173
+
+Vite proxies requests beginning with /api to http://localhost:5000.
+
+
+9. AUTHENTICATION WORKFLOW
+--------------------------
+1. Open http://localhost:5173.
+2. Select a role.
+3. Enter username and password.
+4. The frontend sends POST /api/auth/login.
+5. The backend validates credentials and the selected role.
+6. The backend returns a JWT valid for seven days.
+7. The browser stores:
+   - campuscare_token
+   - campuscare_user
+8. The browser navigates to /dashboard/<role>.
+
+Protected API requests use:
+
+Authorization: Bearer <campuscare_token>
+
+Session resolution:
+- GET /api/auth/me requires a valid token.
+- If the user no longer exists or the token is invalid, access is rejected.
+- The frontend role route is separate from backend role authorization.
+
+
+10. FRONTEND ROUTES
+-------------------
+/                         Login page
+/dashboard/student/*      Student dashboard
+/dashboard/teacher/*      Teacher dashboard
+/dashboard/hod/*          HOD dashboard
+/dashboard/admin/*        Admin dashboard
+Any unknown route         Redirect to /
+
+Invalid role dashboard paths are rejected and redirected to the login page.
+
+
+11. STUDENT WORKFLOW
+--------------------
+1. Login as a student.
+2. Open the student dashboard.
+3. The dashboard loads student data, appointments, tasks, and notifications.
+4. Update editable profile fields.
+5. Open the appointments section.
+6. Request counselling by selecting:
+   - counselling type
+   - counsellor
+   - topic
+   - date
+   - time
+   - notes
+7. Submit the appointment request.
+8. Wait for teacher acceptance, rejection, or rescheduling.
+9. Review pending, accepted, rejected, and completed appointment sections.
+10. Open Tasks and toggle task completion.
+11. Check performance indicators and session history.
+12. Open notifications and mark individual notifications or all notifications read.
+
+Main student API calls:
+- GET  /api/student/dashboard
+- PUT  /api/student/profile
+- POST /api/student/appointments
+- PATCH /api/student/tasks/:id/toggle
+- PUT  /api/auth/profile
+
+
+12. TEACHER WORKFLOW
+--------------------
+1. Login as a teacher.
+2. Open the teacher overview.
+3. Review assigned students and student performance indicators.
+4. Open appointment requests.
+5. Accept, reject, or reschedule each pending request.
+6. Open Task Management.
+7. Select a student and enter:
+   - title
+   - description/feedback
+   - due date
+   - priority
+8. Assign the task.
+9. Mark assigned tasks complete when appropriate.
+10. Review notifications and update them as read.
+
+Main teacher API calls:
+- GET   /api/teacher/dashboard
+- PATCH /api/teacher/appointments/:appointmentId
+- POST  /api/teacher/tasks
+- PATCH /api/teacher/tasks/:taskId/complete
+
+Only users with role teacher may call teacher routes.
+
+
+13. HOD WORKFLOW
+----------------
+1. Login as an HOD.
+2. Open the HOD dashboard.
+3. Review department records and role statistics.
+4. Review teacher/student activity.
+5. Open the profile section and update HOD profile fields.
+6. Assign a mentor to one student or assign mentors in bulk.
+7. Review the updated department assignment information.
+
+Main HOD API calls:
+- GET   /api/hod/dashboard
+- PUT   /api/hod/profile
+- PATCH /api/hod/students/mentor
+- PATCH /api/hod/students/:studentId/mentor
+
+Only users with role hod may call HOD routes.
+
+
+14. ADMIN WORKFLOW
+------------------
+1. Login as CCadmin/admin.
+2. Open the Admin dashboard.
+3. Review role counts, department counts, and account summaries.
+4. Search or filter users.
+5. Create a user account.
+6. Edit a teacher or managed account.
+7. Update password information through the managed account flow.
+8. Delete the account when it is no longer required.
+9. Keep demo accounts separate from real accounts.
+
+Main admin API calls:
+- GET    /api/admin/dashboard
+- POST   /api/admin/users
+- PATCH  /api/admin/users/:userId
+- DELETE /api/admin/users/:userId
+
+Only users with role admin may call admin routes.
+
+
+15. NOTIFICATION WORKFLOW
+-------------------------
+Notifications are stored in MongoDB and associated with a user.
+
+Supported actions:
+- Load all notifications
+- Mark one notification read
+- Mark all notifications read
+
+API routes:
+- GET   /api/notifications
+- PATCH /api/notifications/:notificationId/read
+- PATCH /api/notifications/read-all
+
+All notification routes require authentication.
+
+
+16. CORE DATABASE ENTITIES
+--------------------------
+User:
+- username
+- password
+- role
+- isDemo
+- fullName
+- email
+- department
+- identifier
+- phone
+- emergency contact
+- preferred mode
+- bio
+- semester
+- mentor and mentorId
+- designation
+- office
+- specialization
+- GPA
+- attendance
+
+Appointment:
+- studentId and studentUsername
+- counsellorName
+- type: academic, career, or personal
+- title
+- date
+- time
+- location
+- status: Pending, Accepted, Rejected, or Completed
+- notes
+
+Task:
+- studentId and studentUsername
+- title
+- assignedBy and assignedById
+- dueDate
+- completed
+- feedback
+- priority: High, Medium, or Low
+- category
+
+Notification:
+- userId
+- title
+- body
+- type: appointment, task, profile, or system
+- read
+
+
+17. API ENDPOINT SUMMARY
+------------------------
+Authentication:
+POST /api/auth/login
+POST /api/auth/register
+GET  /api/auth/me
+PUT  /api/auth/profile
+
+Student:
+GET   /api/student/dashboard
+PUT   /api/student/profile
+POST  /api/student/appointments
+PATCH /api/student/tasks/:id/toggle
+
+Teacher:
+GET   /api/teacher/dashboard
+PATCH /api/teacher/appointments/:appointmentId
+POST  /api/teacher/tasks
+PATCH /api/teacher/tasks/:taskId/complete
+
+HOD:
+GET   /api/hod/dashboard
+PUT   /api/hod/profile
+PATCH /api/hod/students/mentor
+PATCH /api/hod/students/:studentId/mentor
+
+Admin:
+GET    /api/admin/dashboard
+POST   /api/admin/users
+PATCH  /api/admin/users/:userId
+DELETE /api/admin/users/:userId
+
+Notifications:
+GET   /api/notifications
+PATCH /api/notifications/:notificationId/read
+PATCH /api/notifications/read-all
+
+
+18. SECURITY AND ACCESS RULES
+-----------------------------
+- Passwords are hashed with bcrypt before User documents are saved.
+- JWT access is enforced by the protect middleware.
+- API role access is enforced by authorizeRoles().
+- Selected role is validated during login.
+- User passwords are not returned by protected user queries.
+- Use a strong unique JWT_SECRET in every deployment.
+- Never commit MongoDB credentials or .env files.
+- Keep MongoDB network access restricted to known application sources.
+- Demo accounts should not be used with real student data.
+
+
+19. FRONTEND BUILD AND QUALITY CHECKS
+--------------------------------------
+Create a production frontend build:
+
+npm run build
+
+Preview the production build:
+
+npm run preview
+
+Lint the project:
+
+npm run lint
+
+Recommended checks before release:
+
+npm run lint
+npm run build
+
+The server package currently has no automated test suite; server/package.json
+defines the test command as an error placeholder.
+
+
+20. DEPLOYMENT WORKFLOW
+-----------------------
+Frontend:
+1. Set the frontend production environment and API URL as required.
+2. Build with npm run build.
+3. Deploy the generated dist/ folder to a static host or reverse proxy.
+4. Configure SPA fallback routing so /dashboard/<role> returns index.html.
+
+Backend:
+1. Deploy server/server.js on Node.js hosting.
+2. Set MONGODB_URI.
+3. Set JWT_SECRET.
+4. Set PORT when required by the host.
+5. Set CLIENT_URL to the deployed frontend origin.
+6. Allow the backend host through MongoDB Atlas network access.
+7. Confirm GET / returns an online status.
+
+Important:
+- Vite development proxies /api to localhost:5000.
+- A production frontend needs either the same reverse proxy or a configured
+  frontend/backend API URL strategy.
+- The existing GitHub Pages workflow uploads the repository root rather than the
+  Vite dist/ folder and does not provide the Express backend. It is not sufficient
+  for complete full-stack deployment.
+
+
+21. GITHUB PUBLISHING WORKFLOW
+------------------------------
+git init
+git add .
+git commit -m "Initial CampusCare project setup"
+git branch -M main
+git remote add origin <your-github-repository-url>
+git push -u origin main
+
+Before pushing:
+- Remove server/.env if present.
+- Remove real MongoDB credentials.
+- Remove node_modules.
+- Confirm .gitignore excludes environment and dependency folders.
+- Review server/.env.example and remove any conflict markers.
+
+
+22. END-TO-END DEMONSTRATION FLOW
+---------------------------------
+Recommended complete test sequence:
+
+1. Start MongoDB.
+2. Copy server/.env.example to server/.env.
+3. Set MONGODB_URI and JWT_SECRET.
+4. Start the backend.
+5. Confirm the MongoDB and seed messages.
+6. Start the frontend.
+7. Open the login page.
+8. Login with demo-student/password123.
+9. Update the student profile.
+10. Create an appointment.
+11. Logout or use another browser session.
+12. Login with demo-teacher/password123.
+13. Accept or reject the appointment.
+14. Assign a task to the student.
+15. Logout and login as the student.
+16. Confirm the task and appointment updates.
+17. Toggle task completion.
+18. Mark notifications read.
+19. Login as demo-hod/password123.
+20. Review department dashboard and mentor assignments.
+21. Login as CCadmin/CC123.
+22. Review, create, update, or delete managed accounts.
+23. Logout and verify protected routes no longer use the old session.
+
+
+23. TROUBLESHOOTING
+-------------------
+Backend will not start:
+- Check MONGODB_URI.
+- Verify the MongoDB server or Atlas cluster is reachable.
+- Verify Atlas username/password/network access.
+- Confirm server/.env exists.
+- Confirm JWT_SECRET is set for production.
+
+Login returns connection or invalid response:
+- Confirm the backend is running on port 5000.
+- Open http://localhost:5000/.
+- Confirm Vite proxy configuration is active.
+
+Login fails due to role mismatch:
+- Select the role associated with the account.
+- Usernames are role-specific and normalized to lowercase.
+
+Student/teacher/HOD/admin route returns 403:
+- Verify the JWT belongs to the required role.
+- Request a fresh login token.
+- Do not reuse a token between role accounts.
+
+MongoDB seeding does not update demo data:
+- Run npm run seed:demo from the server folder.
+- Wait for database operations to finish.
+- Confirm demo-reset is not needed only for missing users.
+
+Frontend build succeeds but routes return 404:
+- Configure an SPA fallback to index.html.
+- Redeploy the dist/ output.
+
+Production API calls fail:
+- Confirm CORS origin matches CLIENT_URL.
+- Confirm /api is proxied or routed to the backend.
+- Confirm Authorization: Bearer token is included.
+
+
+24. MAINTENANCE CHECKLIST
+-------------------------
+- Rotate JWT secrets periodically.
+- Back up MongoDB before destructive resets.
+- Review demo account credentials.
+- Add automated backend API tests.
+- Add frontend component/end-to-end tests.
+- Improve environment-based API configuration.
+- Replace the static GitHub Pages workflow with a full-stack deployment workflow
+  or a frontend build deployment.
+- Add migration and production seeding controls.
+- Keep API and frontend role authorization synchronized.
+

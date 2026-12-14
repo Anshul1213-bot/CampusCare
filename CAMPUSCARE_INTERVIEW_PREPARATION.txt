@@ -1,0 +1,626 @@
+CAMPUSCARE - INTERVIEW PREPARATION GUIDE
+=======================================
+
+PURPOSE
+-------
+This guide helps explain CampusCare confidently in a technical interview.
+It includes the project introduction, architecture, role workflows, API
+authentication, database design, frequently asked questions, and answers
+for expected follow-up questions.
+
+
+1. TWO-MINUTE PROJECT INTRODUCTION
+----------------------------------
+"CampusCare is a full-stack student counselling and campus administration
+system. It is built using React and Vite on the frontend and Node.js,
+Express, and MongoDB on the backend.
+
+The application supports four roles: student, teacher, HOD, and admin.
+Students can update profiles, book counselling appointments, track tasks,
+view performance, and receive notifications. Teachers can manage assigned
+students, accept or reject appointments, reschedule sessions, and assign
+tasks. HODs can monitor department activity and assign mentors, while admins
+can manage user accounts and view role-based statistics.
+
+Authentication is implemented with JWT. Passwords are hashed using bcrypt,
+and protected APIs use role-based authorization middleware. MongoDB stores
+users, appointments, tasks, and notifications.
+
+For development, Vite runs on port 5173 and proxies API requests to the
+Express backend on port 5000."
+
+
+2. ONE-LINE INTRODUCTION
+------------------------
+"CampusCare is a MERN-style role-based counselling and academic support
+platform that automates student-teacher-HOD-admin interactions."
+
+MERN note:
+- MongoDB is used instead of a traditional SQL database.
+- Express and Node.js form the backend.
+- React is used for the frontend.
+- It is commonly called MERN even though Vite replaces the older Create React
+  App setup.
+
+
+3. PROJECT OBJECTIVE
+--------------------
+- Centralize student counselling activities.
+- Improve communication between students and teachers.
+- Track academic tasks and appointment statuses.
+- Give HODs department-level visibility.
+- Allow admins to manage role-based accounts.
+- Demonstrate authentication, authorization, CRUD operations, and dashboard
+  workflows in one practical application.
+
+
+4. TECHNOLOGY JUSTIFICATION
+---------------------------
+React:
+- Suitable for reusable UI components.
+- Supports role-specific dashboard views.
+- Makes stateful interaction handling easier.
+
+Vite:
+- Provides fast frontend development and builds.
+- Includes an API proxy for local development.
+
+React Router:
+- Handles login and role dashboard navigation.
+- Uses wildcard and nested dashboard routes.
+
+Node.js:
+- Provides a JavaScript runtime for the backend.
+- Allows frontend and backend to use the same language.
+
+Express:
+- Organizes endpoints with routes and middleware.
+- Separates authentication, role authorization, and business logic.
+
+MongoDB:
+- Stores flexible role and profile data.
+- Integrates naturally with JavaScript through Mongoose.
+
+Mongoose:
+- Provides schemas, validation, references, and middleware.
+- Simplifies database operations.
+
+JWT:
+- Allows stateless session authentication.
+- Access tokens identify the user and role.
+
+bcrypt/bcryptjs:
+- Hashes passwords before storage.
+- Uses comparison instead of storing plain-text passwords.
+
+Tailwind CSS:
+- Provides utility-based styling and rapid UI development.
+
+Recharts:
+- Displays student and teacher performance and attendance charts.
+
+
+5. ARCHITECTURE
+---------------
+Browser
+  |
+  | Login and role dashboard requests
+  v
+React/Vite Frontend
+  |
+  | /api requests
+  v
+Vite development proxy
+  |
+  v
+Express Backend - http://localhost:5000
+  |
+  | Routes
+  v
+Authentication and role middleware
+  |
+  v
+Controllers and business logic
+  |
+  v
+Mongoose models
+  |
+  v
+MongoDB
+
+
+6. PROJECT STRUCTURE EXPLANATION
+--------------------------------
+src/pages:
+- Contains top-level role dashboard pages.
+
+src/components:
+- Contains reusable UI elements and role-specific dashboard sections.
+
+src/hooks:
+- Contains frontend API calls and dashboard state handling.
+
+server/routes:
+- Maps HTTP methods and URLs to controller functions.
+
+server/middleware:
+- Handles JWT verification and role authorization.
+
+server/controllers:
+- Implements login, dashboard, appointment, task, user, and HOD logic.
+
+server/models:
+- Defines User, Appointment, Task, and Notification schemas.
+
+server/seed:
+- Creates default users and demo appointments/tasks.
+
+server/config/db.js:
+- Establishes the MongoDB connection.
+
+
+7. ROLE WORKFLOWS
+-----------------
+Student:
+- Login
+- Update profile
+- Create counselling appointment
+- Track task status
+- View performance
+- Read notifications
+
+Teacher:
+- Login
+- View assigned students
+- Review appointment requests
+- Accept, reject, or reschedule appointments
+- Assign tasks
+- Mark tasks complete
+
+HOD:
+- Login
+- View department-level dashboards
+- Review staff and student activity
+- Update HOD profile
+- Assign or change student mentors
+
+Admin:
+- Login
+- View role and department statistics
+- Search and filter accounts
+- Create accounts
+- Update managed users
+- Delete accounts
+
+
+8. DATABASE MODELS
+------------------
+User fields:
+- username
+- password
+- role
+- isDemo
+- fullName
+- email
+- department
+- identifier
+- phone
+- emergencyContact
+- preferredMode
+- bio
+- semester
+- mentor
+- mentorId
+- designation
+- office
+- specialization
+- gpa
+- attendance
+
+User role values:
+- student
+- teacher
+- hod
+- admin
+
+Appointment fields:
+- studentId
+- studentUsername
+- counsellorName
+- type
+- title
+- date
+- time
+- location
+- status
+- notes
+
+Appointment types:
+- academic
+- career
+- personal
+
+Appointment statuses:
+- Pending
+- Accepted
+- Rejected
+- Completed
+
+Task fields:
+- studentId
+- studentUsername
+- title
+- assignedBy
+- assignedById
+- dueDate
+- completed
+- feedback
+- priority
+- category
+
+Task priorities:
+- High
+- Medium
+- Low
+
+Notification fields:
+- userId
+- title
+- body
+- type
+- read
+
+
+9. AUTHENTICATION FLOW
+----------------------
+1. The user enters a username and password.
+2. The frontend sends POST /api/auth/login.
+3. The backend normalizes the username.
+4. MongoDB is searched for the user.
+5. bcrypt compares the submitted password with the hashed password.
+6. The selected role is compared with the account role.
+7. A JWT is generated with user ID, username, role, and seven-day expiration.
+8. The frontend stores the token and user in localStorage.
+9. The user is redirected to /dashboard/<role>.
+10. Protected requests send:
+    Authorization: Bearer <token>
+
+
+10. JWT AUTHORIZATION FLOW
+--------------------------
+- The protect middleware reads the Authorization header.
+- It verifies the JWT signature and expiration.
+- It loads the current user from MongoDB.
+- It rejects missing, invalid, or expired tokens.
+- authorizeRoles() verifies whether the user role is allowed.
+- Authorized users proceed to controller logic.
+
+Interview answer:
+"JWT provides stateless authentication. The server verifies the signed token
+and loads the current user before allowing protected actions."
+
+
+11. API ENDPOINTS
+-----------------
+Authentication:
+POST /api/auth/login
+POST /api/auth/register
+GET  /api/auth/me
+PUT  /api/auth/profile
+
+Student:
+GET   /api/student/dashboard
+PUT   /api/student/profile
+POST  /api/student/appointments
+PATCH /api/student/tasks/:id/toggle
+
+Teacher:
+GET   /api/teacher/dashboard
+PATCH /api/teacher/appointments/:appointmentId
+POST  /api/teacher/tasks
+PATCH /api/teacher/tasks/:taskId/complete
+
+HOD:
+GET   /api/hod/dashboard
+PUT   /api/hod/profile
+PATCH /api/hod/students/mentor
+PATCH /api/hod/students/:studentId/mentor
+
+Admin:
+GET    /api/admin/dashboard
+POST   /api/admin/users
+PATCH  /api/admin/users/:userId
+DELETE /api/admin/users/:userId
+
+Notification:
+GET   /api/notifications
+PATCH /api/notifications/:notificationId/read
+PATCH /api/notifications/read-all
+
+
+12. APPOINTMENT WORKFLOW
+------------------------
+1. Student submits a counselling request.
+2. The appointment is stored with Pending status.
+3. The teacher views it from the appointment request dashboard.
+4. The teacher accepts, rejects, or reschedules it.
+5. The student sees the updated status.
+6. A completed appointment appears in completed history.
+
+Suggested interview explanation:
+"Appointment status is controlled by explicit enum values. The student creates
+a request, while the teacher updates the request through a protected
+role-specific endpoint."
+
+
+13. TASK WORKFLOW
+-----------------
+1. Teacher selects a student.
+2. Teacher enters task title, feedback, due date, and priority.
+3. POST /api/teacher/tasks creates the task.
+4. The task is associated with studentId and assignedById.
+5. Student loads assigned tasks.
+6. Student toggles completed status.
+7. Teacher can mark or view task completion.
+
+
+14. DEMO ACCOUNTS
+-----------------
+Role       Username       Password
+Admin      CCadmin        CC123
+Student    demo-student   password123
+Teacher    demo-teacher   password123
+HOD        demo-hod       password123
+
+Admin alias:
+- admin is accepted as an alias for CCadmin.
+- password123 is also accepted for the admin account by the login controller.
+
+These credentials are useful for quick demonstration only.
+
+
+15. RUNNING THE PROJECT
+-----------------------
+Install frontend dependencies:
+npm install
+
+Install backend dependencies:
+cd server
+npm install
+cd ..
+
+Backend:
+npm run server
+
+Frontend:
+npm run dev
+
+Frontend:  http://localhost:5173
+Backend:   http://localhost:5000
+
+Backend environment variables:
+- MONGODB_URI
+- PORT
+- CLIENT_URL
+- JWT_SECRET
+
+
+16. COMMON INTERVIEW QUESTIONS AND ANSWERS
+------------------------------------------
+
+Q1. What is CampusCare?
+A1. CampusCare is a full-stack role-based student counselling and academic
+support platform for students, teachers, HODs, and admins.
+
+Q2. What technologies did you use?
+A2. React, Vite, React Router, Tailwind CSS, Recharts, Node.js, Express,
+MongoDB, Mongoose, JWT, and bcryptjs.
+
+Q3. Why React?
+A3. React provides reusable components and efficient UI updates for
+role-specific dashboards and stateful forms.
+
+Q4. Why MongoDB?
+A4. MongoDB supports flexible document data and JSON-like structures. It
+works well with user profiles and role-based application data.
+
+Q5. What is Mongoose?
+A5. Mongoose is an ODM that adds schema validation and model-based operations
+for MongoDB.
+
+Q6. How does login work?
+A6. The backend searches for the user, compares the password with bcrypt,
+validates the selected role, and returns a signed JWT.
+
+Q7. How are passwords stored?
+A7. Passwords are hashed using bcrypt before a User document is saved.
+The application verifies the input password by using comparePassword.
+
+Q8. What does JWT contain?
+A8. The project JWT includes user ID, username, role, and seven-day expiration.
+
+Q9. How does role authorization work?
+A9. The protect middleware authenticates the JWT. The authorizeRoles middleware
+checks that req.user.role is included in the endpoint's allowed roles.
+
+Q10. How does student login route to the dashboard?
+A10. The frontend stores role and user details and navigates to
+/dashboard/<role>. Dashboard.jsx renders the matching role component.
+
+Q11. How does one student create an appointment?
+A11. The frontend calls POST /api/student/appointments. The student route
+authenticates the user and allows student or admin roles. The controller
+creates an Appointment with Pending status.
+
+Q12. How does a teacher manage appointments?
+A12. The teacher route gets Pending and handled appointment data and
+updates the appointment status using a protected PATCH request.
+
+Q13. How are tasks assigned?
+A13. A teacher creates a task through POST /api/teacher/tasks. It contains
+the student ID, assignedBy ID, title, due date, priority, and feedback.
+
+Q14. How does task completion work?
+A14. The student calls PATCH /api/student/tasks/:id/toggle. The controller
+locates the task and reverses the completed boolean.
+
+Q15. How do notifications work?
+A15. Notifications are linked to userId. Users can read all notifications,
+mark one notification read, or mark all notifications read.
+
+Q16. What does seedDatabase do?
+A16. It checks initial users and creates missing default accounts while
+preserving existing accounts.
+
+Q17. What does seed:demo do?
+A17. It resets demo users and demo appointments/tasks/notifications for
+a clean demonstration.
+
+Q18. How does CORS work here?
+A18. Express allows requests from the origin specified by CLIENT_URL and
+supports credentials.
+
+Q19. How does frontend-backend communication work locally?
+A19. Vite proxies /api requests to http://localhost:5000.
+
+Q20. How would you improve the project?
+A20. Add automated tests, centralized API configuration, refresh tokens,
+password reset, stronger validation, pagination, file storage, audit logs,
+deployment configuration, and CI/CD.
+
+
+17. FOLLOW-UP QUESTIONS
+-----------------------
+
+What was your biggest challenge?
+Suggested answer:
+"The biggest challenge was synchronizing role-specific dashboards, JWT
+authentication, MongoDB relationships, and appointment/task status updates
+while keeping API authorization consistent."
+
+What is the relationship between users and appointments?
+Suggested answer:
+"An appointment references a student by studentId and also stores
+studentUsername. counsellorName stores the teacher's display name."
+
+What is the relationship between users and tasks?
+Suggested answer:
+"A task references the assigned student and assigned teacher using
+studentId and assignedById."
+
+Why store both mentor name and mentorId?
+Suggested answer:
+"mentor is used as display text and mentorId provides a database reference
+to the User document."
+
+How do you prevent unauthorized API access?
+Suggested answer:
+"Every protected route uses JWT middleware. Sensitive routes also use
+role middleware to restrict access to the required role."
+
+How is the password reset or update flow controlled?
+Suggested answer:
+"Password updates are handled through managed account workflows. Password
+values should be validated and stored through bcrypt-supported save logic
+before the application deploys with real users."
+
+How does demo data remain separate?
+Suggested answer:
+"Demo accounts use the isDemo field or demo usernames. The demo reset script
+deletes and recreates only demo-specific records."
+
+What HTTP status codes are used?
+Suggested answer:
+"The project uses 400 for bad input, 401 for missing or invalid authentication,
+403 for invalid role access, 404 for unknown routes, 409 for duplicate data,
+and 200/201 for successful operations."
+
+
+18. SECURITY QUESTIONS
+----------------------
+Password security:
+- Use bcrypt password hashing.
+- Never return or store plain-text passwords.
+- Enforce a minimum password length.
+
+JWT security:
+- Keep JWT_SECRET private.
+- Use HTTPS in production.
+- Configure reasonable token expiration.
+- Verify tokens on every protected route.
+
+Database security:
+- Restrict database network access.
+- Use environment variables.
+- Avoid committing .env files.
+- Use least-privilege database credentials.
+
+Authorization:
+- Do not rely only on hidden frontend routes.
+- Validate role access on backend routes.
+
+
+19. LIMITATIONS TO MENTION HONESTLY
+-----------------------------------
+- No automated test suite is included in the server package.
+- localStorage is used for the token, so production improvements may include
+  secure cookie or refresh-token strategies.
+- The frontend uses a development proxy that must be adapted for production.
+- The GitHub Pages workflow uploads repository content and is not a complete
+  Express/MongoDB deployment.
+- Demo reset is destructive for matching demo records.
+- There is room for pagination, centralized validation, logging, monitoring,
+  and audit trails.
+
+
+20. DEMONSTRATION SCRIPT
+------------------------
+1. Start MongoDB.
+2. Configure server/.env.
+3. Start npm run server.
+4. Start npm run dev.
+5. Login with demo-student/password123.
+6. Show profile, appointment, task, performance, and notification features.
+7. Logout and login with demo-teacher/password123.
+8. Show assigned students and appointment request actions.
+9. Assign a new task.
+10. Logout and login as the student.
+11. Show the new task and complete it.
+12. Login as demo-hod/password123.
+13. Show department dashboard and mentor assignment options.
+14. Login as CCadmin/CC123.
+15. Show account dashboard and account management.
+
+Keep one browser session for the student and use separate sessions for
+teacher, HOD, and admin checks if role state needs isolation.
+
+
+21. BUILD AND QUALITY COMMANDS
+------------------------------
+Build frontend:
+npm run build
+
+Preview frontend:
+npm run preview
+
+Lint project:
+npm run lint
+
+Seed users:
+cd server
+npm run seed
+
+Reset demo data:
+cd server
+npm run seed:demo
+
+
+22. STRONG CLOSING STATEMENT
+----------------------------
+"I built CampusCare as a complete role-based workflow rather than a simple
+frontend. It demonstrates React component architecture, Express routing,
+JWT authentication, role authorization, Mongoose schemas, MongoDB CRUD,
+appointment and task state management, and responsive dashboards. I also
+identified security, testing, deployment, and scalability improvements that
+could be added before a production release."
+
